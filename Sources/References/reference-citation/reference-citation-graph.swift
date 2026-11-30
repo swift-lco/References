@@ -8,29 +8,47 @@ public enum ReferenceCitationSource: String, Sendable, Codable, Hashable, CaseIt
     case openalex
 }
 
-/// A work's reference list as fetched: the DOIs it cites. Works cited without a DOI are not in it.
+/// A work's reference list as fetched: the DOIs it cites. Works cited without a DOI are not in
+/// `dois`; some of those are in `matched`, resolved to this bibliography by author, year and title
+/// (weaker evidence, kept apart so it stays visible).
 public struct ReferenceCitedWorks: Sendable {
     public let sources: [ReferenceCitationSource]
     public let dois: Set<ReferenceDOI>
+    public let matched: Set<ReferenceDOI>
 
     public init(
         sources: [ReferenceCitationSource],
-        dois: Set<ReferenceDOI>
+        dois: Set<ReferenceDOI>,
+        matched: Set<ReferenceDOI> = []
     ) {
         self.sources = sources
         self.dois = dois
+        self.matched = matched
     }
 
-    /// Generated tables store the list as one space-separated string; entries that are not
+    /// Generated tables store each list as one space-separated string; entries that are not
     /// DOIs are dropped.
     public init(
         sources: [ReferenceCitationSource],
-        dois: String
+        dois: String,
+        matched: String = ""
     ) {
         self.init(
             sources: sources,
-            dois: Set(dois.split(separator: " ").compactMap { try? ReferenceDOI(String($0)) })
+            dois: Self.parse(dois),
+            matched: Self.parse(matched)
         )
+    }
+
+    /// Everything the work cites: DOI-listed and matched.
+    public var all: Set<ReferenceDOI> {
+        dois.union(matched)
+    }
+
+    private static func parse(
+        _ list: String
+    ) -> Set<ReferenceDOI> {
+        Set(list.split(separator: " ").compactMap { try? ReferenceDOI(String($0)) })
     }
 }
 
@@ -73,7 +91,7 @@ public struct ReferenceCitationGraph: Sendable {
                 continue
             }
 
-            let targets = Set(list.dois.compactMap { idByDOI[$0] }).subtracting([id]).sorted()
+            let targets = Set(list.all.compactMap { idByDOI[$0] }).subtracting([id]).sorted()
             citesIDs[id] = targets
 
             for target in targets {
@@ -127,7 +145,7 @@ public struct ReferenceCitationGraph: Sendable {
             return .undecidable(.noDOI(earlier.public_name_or_id))
         }
 
-        return list.dois.contains(doi) ? .confirmed : .notCited
+        return list.all.contains(doi) ? .confirmed : .notCited
     }
 
     private func chronological(
