@@ -19,6 +19,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/swift-lco/Primitives.git", branch: "master"),
         .package(url: "https://github.com/swift-dsl/DSL.git", branch: "master"),
+        .package(url: "https://github.com/swift-langs/Parsers.git", branch: "master"),
     ],
     targets: [
         .target(
@@ -26,6 +27,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Primitives", package: "Primitives"),
                 .product(name: "DSL", package: "DSL"),
+                .product(name: "Parsers", package: "Parsers"),
             ]
         ),
     ],

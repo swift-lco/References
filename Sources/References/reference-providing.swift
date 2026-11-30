@@ -8,37 +8,9 @@ public protocol ReferenceProviding:
     CaseIterable,
     RawRepresentable
 where RawValue == String {
+    /// Stable id: citation key, anchor (`ref-<id>`) and JSON key.
     var public_name_or_id: String { get }
     var data: ReferenceData { get }
-
-    var title: String { get }
-    var location: ReferenceURL { get }
-    var url: String { get }
-    var source: ReferenceSource? { get }
-    var sourceKey: String? { get }
-    var sourceLabel: String? { get }
-    var sourceHost: String? { get }
-    var authors: ReferenceAuthors? { get }
-    var authorLine: String? { get }
-    var authorKeys: [String] { get }
-    var authorFamilyKeys: [String] { get }
-    var dates: ReferenceDates { get }
-    var date: PartialDate? { get }
-    var dateISO8601: String? { get }
-    var updatedISO8601: String? { get }
-    var accessedISO8601: String? { get }
-    var container: ReferenceContainer? { get }
-    var doi: String? { get }
-    var kind: ReferenceKind { get }
-    var channel: ReferenceChannel { get }
-    var abstract: ReferenceTextBlock? { get }
-    var abstractText: String? { get }
-    var notes: [ReferenceTextBlock] { get }
-    var reviews: [ReferenceReview] { get }
-    var relations: [ReferenceRelation] { get }
-    var tags: ReferenceTagSet { get }
-    var recencySortKey: Int? { get }
-    var searchTerms: [String] { get }
 }
 
 public extension ReferenceProviding {

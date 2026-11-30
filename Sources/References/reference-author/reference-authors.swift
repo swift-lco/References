@@ -1,3 +1,5 @@
+import Parsers
+
 public struct ReferenceAuthors: Sendable, Codable, Hashable {
     public let values: [ReferenceAuthor]
     public let original: String?
@@ -10,11 +12,43 @@ public struct ReferenceAuthors: Sendable, Codable, Hashable {
         self.original = original
     }
 
+    /// Parses the byline into structured names (`Prebuilt.Byline`) and keeps
+    /// the string as written for display. Unparseable input keeps only the string.
     public init(
         original: String
     ) {
-        self.values = []
+        self.values = Self.parsed(original)
         self.original = original
+    }
+
+    /// The first author's family name (with particle) or organization: what a citation is keyed by.
+    public var firstFamily: String? {
+        values.first?.family
+    }
+
+    static func parsed(
+        _ original: String
+    ) -> [ReferenceAuthor] {
+        guard let byline = try? Prebuilt.Byline(original) else {
+            return []
+        }
+
+        return byline.contributors.map { contributor in
+            switch contributor.name {
+            case .person(let person):
+                return ReferenceAuthor(
+                    given: person.givenName,
+                    family: person.familyName,
+                    original: contributor.original
+                )
+
+            case .organization(let organization):
+                return ReferenceAuthor(
+                    family: organization,
+                    original: contributor.original
+                )
+            }
+        }
     }
 
     public var isEmpty: Bool {
