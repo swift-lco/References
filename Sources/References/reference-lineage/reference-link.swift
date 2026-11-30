@@ -25,6 +25,27 @@ public enum ReferenceLinkKind: String, Sendable, Codable, Hashable, CaseIterable
     }
 }
 
+/// What a link rests on. Hand-written links are checked against citation data
+/// (`ReferenceCitationGraph.audit`), so every exception to "the later work cites the earlier
+/// one" has to be declared, with a reason a reader can check.
+public enum ReferenceLinkBasis: Sendable, Equatable {
+    /// The later work cites the earlier one. Citation data must confirm it.
+    case citation
+    /// A claimed citation the data cannot decide (no DOI, no reference list). Says why.
+    case unverified(String)
+    /// An interpretive link: no citation is claimed. Says what connects the works.
+    case conceptual(String)
+
+    public var reason: String? {
+        switch self {
+        case .citation:
+            return nil
+        case .unverified(let reason), .conceptual(let reason):
+            return reason
+        }
+    }
+}
+
 /// A typed, directed link between two works: the later one relates to the earlier one.
 /// Declared outside the entries, so a lineage is a curated argument, not entry metadata.
 public struct ReferenceLink: Sendable {
@@ -32,16 +53,19 @@ public struct ReferenceLink: Sendable {
     public let kind: ReferenceLinkKind
     public let earlier: any ReferenceProviding
     public let note: String?
+    public let basis: ReferenceLinkBasis
 
     public init(
         _ later: any ReferenceProviding,
         _ kind: ReferenceLinkKind,
         _ earlier: any ReferenceProviding,
-        note: String? = nil
+        note: String? = nil,
+        basis: ReferenceLinkBasis = .citation
     ) {
         self.later = later
         self.kind = kind
         self.earlier = earlier
         self.note = note
+        self.basis = basis
     }
 }
