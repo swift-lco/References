@@ -54,6 +54,7 @@ public struct ReferenceData: Sendable, Codable, Hashable {
         source: ReferenceSource? = nil,
         authors: ReferenceAuthors? = nil,
         date: PartialDate?,
+        online: PartialDate? = nil,
         container: ReferenceContainer? = nil,
         doi: String? = nil,
         kind: ReferenceKind = .other,
@@ -70,7 +71,8 @@ public struct ReferenceData: Sendable, Codable, Hashable {
             source: source,
             authors: authors,
             dates: ReferenceDates(
-                published: date
+                published: date,
+                online: online
             ),
             container: container,
             doi: doi,
@@ -158,6 +160,7 @@ public struct ReferenceData: Sendable, Codable, Hashable {
         source: ReferenceSource? = nil,
         authors: ReferenceAuthors? = nil,
         date: PartialDate?,
+        online: PartialDate? = nil,
         container: ReferenceContainer? = nil,
         doi: String? = nil,
         kind: ReferenceKind = .other,
@@ -174,6 +177,7 @@ public struct ReferenceData: Sendable, Codable, Hashable {
             source: source,
             authors: authors,
             date: date,
+            online: online,
             container: container,
             doi: doi,
             kind: kind,
