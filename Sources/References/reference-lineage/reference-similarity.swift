@@ -214,13 +214,22 @@ public struct ReferenceSimilarity: Sendable {
         _ b: Set<String>,
         _ weights: [String: Double]
     ) -> Double {
-        let union = a.union(b).reduce(0) { $0 + (weights[$1] ?? 0) }
+        let union = sum(a.union(b), weights)
 
         guard union > 0 else {
             return 0
         }
 
-        return a.intersection(b).reduce(0) { $0 + (weights[$1] ?? 0) } / union
+        return sum(a.intersection(b), weights) / union
+    }
+
+    /// Smallest first: a set's own order changes per process, and with it the
+    /// rounding of the sum, which would reorder works that tie.
+    private static func sum(
+        _ values: Set<String>,
+        _ weights: [String: Double]
+    ) -> Double {
+        values.map { weights[$0] ?? 0 }.sorted().reduce(0, +)
     }
 }
 
