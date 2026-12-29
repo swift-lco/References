@@ -118,6 +118,11 @@ public extension ReferenceProviding {
         data.relations
     }
 
+    /// Withdrawn by its journal: it carries the notice as a relation.
+    var isRetracted: Bool {
+        relations.contains { $0.kind == .retraction }
+    }
+
     var tags: ReferenceTagSet {
         data.tags
     }

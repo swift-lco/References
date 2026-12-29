@@ -36,6 +36,18 @@ public struct ReferenceRelation: Sendable, Codable, Hashable {
         )
     }
 
+    /// The notice that withdrew the work this is on.
+    public static func retraction(
+        title: String? = nil,
+        location: ReferenceURL
+    ) -> ReferenceRelation {
+        ReferenceRelation(
+            kind: .retraction,
+            title: title,
+            location: location
+        )
+    }
+
     public static func supplement(
         title: String? = nil,
         location: ReferenceURL

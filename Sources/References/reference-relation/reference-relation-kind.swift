@@ -4,6 +4,8 @@ public enum ReferenceRelationKind: String, Sendable, Codable, Hashable, CaseIter
     case reviews
     case reviewed_by
     case erratum
+    /// The notice that withdrew the work.
+    case retraction
     case dataset
     case supplement
     case translation
